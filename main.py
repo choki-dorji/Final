@@ -20,7 +20,7 @@ from functools import wraps
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="arXiv Research Summarizer", version="2.0.0")
+app = FastAPI(title="arXiv Research Summarizer", version="3.0.0")
 
 # CORS middleware
 app.add_middleware(
@@ -39,11 +39,29 @@ os.makedirs("summaries", exist_ok=True)
 os.makedirs("comparisons", exist_ok=True)
 os.makedirs("workflows", exist_ok=True)
 
-# Models (keep all your existing models)
+# Models
 class SearchRequest(BaseModel):
     query: str
     max_results: int = 5
     model: str = "llama3.2:3b"
+
+class UnifiedRequest(BaseModel):
+    query: str
+    max_results: int = 5
+    model: str = "llama3.2:3b"
+    force_action: Optional[str] = None
+
+class UnifiedResponse(BaseModel):
+    success: bool
+    action: str
+    content: str
+    data: Optional[Dict[str, Any]] = None
+    papers_used: int = 0
+    model: str
+    query: str
+    reasoning: str
+    confidence: float
+    error: Optional[str] = None
 
 class Paper(BaseModel):
     title: str
@@ -138,9 +156,6 @@ class ToolResponse(BaseModel):
 
 # Tool Decorator
 def tool(name: str = None, description: str = None, category: str = "general"):
-    """
-    Decorator to mark functions as tools with metadata
-    """
     def decorator(func: Callable):
         @wraps(func)
         async def wrapper(*args, **kwargs):
@@ -171,7 +186,6 @@ def tool(name: str = None, description: str = None, category: str = "general"):
                     execution_time=execution_time
                 )
         
-        # Add tool metadata
         wrapper._is_tool = True
         wrapper._tool_name = name or func.__name__
         wrapper._tool_description = description or func.__doc__
@@ -284,6 +298,113 @@ class ArxivSummarizer:
         except Exception as e:
             logger.error(f"Error getting models: {e}")
             return list(AVAILABLE_MODELS.keys())
+    
+    async def analyze_user_intent(self, user_query: str, model: str = None) -> Dict[str, Any]:
+        """
+        Analyze user query to determine the appropriate action using AI.
+        Returns the action type and processed query.
+        """
+        if model is None:
+            model = self.current_model
+
+        system_prompt = """You are a research assistant that analyzes user queries to determine the best action.
+        
+Available actions:
+- search: Simple paper search and listing
+- summarize: Generate comprehensive summary of papers
+- compare: Detailed comparison of methodologies and findings  
+- gap_analysis: Identify research gaps and opportunities
+- trend_analysis: Analyze research trends and future directions
+
+Analyze the user's query and return JSON with:
+- action: one of the above actions
+- processed_query: the cleaned research topic
+- confidence: confidence score 0-1
+- reasoning: brief explanation of your choice
+
+Examples:
+User: "find papers about machine learning" -> {"action": "search", "processed_query": "machine learning", "confidence": 0.9, "reasoning": "User wants to find papers"}
+User: "summarize research on transformers" -> {"action": "summarize", "processed_query": "transformers", "confidence": 0.95, "reasoning": "User explicitly asked for summary"}
+User: "compare deep learning approaches" -> {"action": "compare", "processed_query": "deep learning approaches", "confidence": 0.9, "reasoning": "User wants comparison"}
+User: "what are the research gaps in AI?" -> {"action": "gap_analysis", "processed_query": "AI", "confidence": 0.85, "reasoning": "User is asking about research gaps"}
+User: "analyze trends in quantum computing" -> {"action": "trend_analysis", "processed_query": "quantum computing", "confidence": 0.88, "reasoning": "User wants trend analysis"}
+"""
+
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": f"Analyze this query: {user_query}"}
+        ]
+
+        try:
+            response = ollama.chat(
+                model=model, 
+                messages=messages,
+                options={'temperature': 0.1, 'num_predict': 1000}
+            )
+            
+            response_text = response['message']['content'].strip()
+            
+            # Extract JSON from response
+            try:
+                start_idx = response_text.find('{')
+                end_idx = response_text.rfind('}') + 1
+                if start_idx != -1 and end_idx != -1:
+                    json_str = response_text[start_idx:end_idx]
+                    intent_data = json.loads(json_str)
+                    
+                    # Validate required fields
+                    if all(k in intent_data for k in ['action', 'processed_query', 'confidence', 'reasoning']):
+                        return intent_data
+            except json.JSONDecodeError:
+                pass
+                
+            # Fallback: simple keyword matching if AI parsing fails
+            return self._fallback_intent_analysis(user_query)
+            
+        except Exception as e:
+            logger.error(f"Intent analysis error: {e}")
+            return self._fallback_intent_analysis(user_query)
+
+    def _fallback_intent_analysis(self, user_query: str) -> Dict[str, Any]:
+        """Fallback intent analysis using keyword matching"""
+        query_lower = user_query.lower()
+        
+        if any(word in query_lower for word in ['compare', 'comparison', 'vs', 'versus', 'difference']):
+            return {
+                "action": "compare",
+                "processed_query": user_query,
+                "confidence": 0.8,
+                "reasoning": "Keyword detection: comparison terms found"
+            }
+        elif any(word in query_lower for word in ['gap', 'missing', 'opportunity', 'future work', 'limitation']):
+            return {
+                "action": "gap_analysis", 
+                "processed_query": user_query,
+                "confidence": 0.8,
+                "reasoning": "Keyword detection: gap analysis terms found"
+            }
+        elif any(word in query_lower for word in ['trend', 'future', 'emerging', 'direction', 'evolution']):
+            return {
+                "action": "trend_analysis",
+                "processed_query": user_query,
+                "confidence": 0.8,
+                "reasoning": "Keyword detection: trend analysis terms found"
+            }
+        elif any(word in query_lower for word in ['summarize', 'summary', 'overview', 'synthesize']):
+            return {
+                "action": "summarize",
+                "processed_query": user_query,
+                "confidence": 0.9,
+                "reasoning": "Keyword detection: summarization terms found"
+            }
+        else:
+            # Default to summary for general research queries
+            return {
+                "action": "summarize",
+                "processed_query": user_query,
+                "confidence": 0.7,
+                "reasoning": "Default action: general research query"
+            }
     
     def search_arxiv(self, query: str, max_results: int = 5) -> List[Paper]:
         """
@@ -563,184 +684,6 @@ class ArxivSummarizer:
             logger.error(f"Trend analysis error: {e}")
             return f"Trend analysis failed: {str(e)}"
 
-    async def execute_automation_workflow(self, request: AutomationRequest, workflow_id: str):
-        """Execute automation workflow in background"""
-        try:
-            # Initialize workflow status
-            self.active_workflows[workflow_id] = {
-                "status": "running",
-                "progress": {"current_step": 0, "total_steps": 0, "step_name": "Initializing"},
-                "results": {},
-                "created_at": datetime.now().isoformat(),
-                "updated_at": datetime.now().isoformat()
-            }
-
-            # Search for papers
-            self._update_workflow_progress(workflow_id, "Searching arXiv", 1, 5)
-            papers = self.search_arxiv(request.query, request.max_results)
-            
-            if not papers:
-                self.active_workflows[workflow_id].update({
-                    "status": "completed",
-                    "error": "No papers found for the given query"
-                })
-                return
-
-            results = {
-                "papers_found": len(papers),
-                "papers": [paper.dict() for paper in papers],
-                "workflow_type": request.automation_type.value
-            }
-
-            # Execute workflow based on type
-            if request.automation_type == AutomationType.LITERATURE_REVIEW:
-                await self._execute_literature_review(workflow_id, papers, request, results)
-            elif request.automation_type == AutomationType.RESEARCH_GAP_ANALYSIS:
-                await self._execute_gap_analysis(workflow_id, papers, request, results)
-            elif request.automation_type == AutomationType.METHODOLOGY_COMPARISON:
-                await self._execute_methodology_comparison(workflow_id, papers, request, results)
-            elif request.automation_type == AutomationType.TREND_ANALYSIS:
-                await self._execute_trend_analysis(workflow_id, papers, request, results)
-            elif request.automation_type == AutomationType.CUSTOM_WORKFLOW:
-                await self._execute_custom_workflow(workflow_id, papers, request, results)
-
-            # Save workflow results
-            self._save_workflow_results(workflow_id, request.query, results)
-            
-            self.active_workflows[workflow_id].update({
-                "status": "completed",
-                "results": results,
-                "updated_at": datetime.now().isoformat()
-            })
-
-        except Exception as e:
-            logger.error(f"Workflow execution error: {e}")
-            self.active_workflows[workflow_id].update({
-                "status": "failed",
-                "error": str(e),
-                "updated_at": datetime.now().isoformat()
-            })
-
-    async def _execute_literature_review(self, workflow_id: str, papers: List[Paper], request: AutomationRequest, results: Dict):
-        """Execute literature review workflow"""
-        self._update_workflow_progress(workflow_id, "Generating Summary", 2, 5)
-        summary = await self.summarize_with_ollama(papers, request.model)
-        results["summary"] = summary
-
-        self._update_workflow_progress(workflow_id, "Comparing Papers", 3, 5)
-        comparison = await self.compare_papers_with_ollama(papers, request.model)
-        results["comparison"] = comparison
-
-        self._update_workflow_progress(workflow_id, "Analyzing Gaps", 4, 5)
-        gap_analysis = await self.analyze_research_gaps(papers, request.model)
-        results["gap_analysis"] = gap_analysis
-
-        self._update_workflow_progress(workflow_id, "Finalizing", 5, 5)
-        # Add synthesis
-        results["key_findings"] = self._extract_key_findings(summary, gap_analysis)
-
-    async def _execute_gap_analysis(self, workflow_id: str, papers: List[Paper], request: AutomationRequest, results: Dict):
-        """Execute research gap analysis workflow"""
-        self._update_workflow_progress(workflow_id, "Comparing Papers", 2, 4)
-        comparison = await self.compare_papers_with_ollama(papers, request.model)
-        results["comparison"] = comparison
-
-        self._update_workflow_progress(workflow_id, "Analyzing Gaps", 3, 4)
-        gap_analysis = await self.analyze_research_gaps(papers, request.model)
-        results["gap_analysis"] = gap_analysis
-
-        self._update_workflow_progress(workflow_id, "Generating Recommendations", 4, 4)
-        results["recommendations"] = self._generate_recommendations(gap_analysis)
-
-    async def _execute_methodology_comparison(self, workflow_id: str, papers: List[Paper], request: AutomationRequest, results: Dict):
-        """Execute methodology comparison workflow"""
-        self._update_workflow_progress(workflow_id, "Detailed Comparison", 2, 3)
-        comparison = await self.compare_papers_with_ollama(papers, request.model)
-        results["comparison"] = comparison
-
-        self._update_workflow_progress(workflow_id, "Methodology Analysis", 3, 3)
-        results["methodology_insights"] = self._extract_methodology_insights(comparison)
-
-    async def _execute_trend_analysis(self, workflow_id: str, papers: List[Paper], request: AutomationRequest, results: Dict):
-        """Execute trend analysis workflow"""
-        self._update_workflow_progress(workflow_id, "Trend Analysis", 2, 3)
-        trend_analysis = await self.analyze_trends(papers, request.model)
-        results["trend_analysis"] = trend_analysis
-
-        self._update_workflow_progress(workflow_id, "Future Directions", 3, 3)
-        results["future_directions"] = self._extract_future_directions(trend_analysis)
-
-    async def _execute_custom_workflow(self, workflow_id: str, papers: List[Paper], request: AutomationRequest, results: Dict):
-        """Execute custom workflow"""
-        if request.custom_instructions:
-            self._update_workflow_progress(workflow_id, "Custom Analysis", 2, 3)
-            custom_analysis = await self._perform_custom_analysis(papers, request.custom_instructions, request.model)
-            results["custom_analysis"] = custom_analysis
-
-    async def _perform_custom_analysis(self, papers: List[Paper], instructions: str, model: str) -> str:
-        """Perform custom analysis based on user instructions"""
-        combined_text = ""
-        for i, paper in enumerate(papers, 1):
-            combined_text += f"=== Paper {i} ===\n"
-            combined_text += f"Title: {paper.title}\n"
-            combined_text += f"Abstract: {paper.summary}\n\n"
-
-        system_prompt = f"You are a research analyst. Follow these instructions: {instructions}"
-
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"Analyze these papers according to the instructions:\n\n{combined_text}"}
-        ]
-
-        try:
-            response = ollama.chat(model=model, messages=messages, options={'temperature': 0.3, 'num_predict': 4000})
-            return response['message']['content'].strip()
-        except Exception as e:
-            return f"Custom analysis failed: {str(e)}"
-
-    def _update_workflow_progress(self, workflow_id: str, step_name: str, current: int, total: int):
-        """Update workflow progress"""
-        if workflow_id in self.active_workflows:
-            self.active_workflows[workflow_id]["progress"] = {
-                "current_step": current,
-                "total_steps": total,
-                "step_name": step_name
-            }
-            self.active_workflows[workflow_id]["updated_at"] = datetime.now().isoformat()
-
-    def _extract_key_findings(self, summary: str, gap_analysis: str) -> str:
-        """Extract key findings from summary and gap analysis"""
-        return f"Key findings synthesized from analysis:\n\nSummary Highlights:\n{summary[:500]}...\n\nGap Analysis Insights:\n{gap_analysis[:500]}..."
-
-    def _generate_recommendations(self, gap_analysis: str) -> str:
-        """Generate research recommendations from gap analysis"""
-        return f"Research recommendations based on identified gaps:\n\n{gap_analysis}"
-
-    def _extract_methodology_insights(self, comparison: Dict) -> str:
-        """Extract methodology insights from comparison"""
-        insights = "Methodology Insights:\n\n"
-        if "comparison_table" in comparison:
-            for item in comparison["comparison_table"]:
-                insights += f"- {item.get('paper_title', 'Unknown')}: {item.get('methodology', 'N/A')}\n"
-        return insights
-
-    def _extract_future_directions(self, trend_analysis: str) -> str:
-        """Extract future directions from trend analysis"""
-        return f"Future research directions based on trends:\n\n{trend_analysis}"
-
-    def _save_workflow_results(self, workflow_id: str, query: str, results: Dict):
-        """Save workflow results to file"""
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"workflows/{query.replace(' ', '_')}_{timestamp}_{workflow_id}.json"
-        
-        try:
-            with open(filename, "w", encoding="utf-8") as f:
-                json.dump(results, f, indent=2)
-            return filename
-        except Exception as e:
-            logger.error(f"Error saving workflow results: {e}")
-            return None
-
     def save_summary(self, topic: str, summary_text: str) -> str:
         """Save the generated summary to a file for later use."""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -861,87 +804,19 @@ async def analyze_trends_tool(query: str, max_results: int = 5, model: str = Non
         "query": query
     }
 
-@tool(name="execute_workflow", description="Execute a predefined automation workflow", category="automation")
-async def execute_workflow_tool(
-    query: str, 
-    workflow_type: AutomationType, 
-    max_results: int = 10, 
-    model: str = None,
-    custom_instructions: str = None
-):
-    """Execute a predefined automation workflow"""
-    if model is None:
-        model = summarizer.current_model
-    
-    workflow_id = str(uuid.uuid4())[:8]
-    
-    # Create automation request
-    request = AutomationRequest(
-        query=query,
-        automation_type=workflow_type,
-        max_results=max_results,
-        model=model,
-        custom_instructions=custom_instructions
-    )
-    
-    # Start workflow in background
-    asyncio.create_task(summarizer.execute_automation_workflow(request, workflow_id))
-    
-    return {
-        "workflow_id": workflow_id,
-        "status": "started",
-        "workflow_type": workflow_type.value,
-        "query": query
-    }
-
-@tool(name="batch_analyze", description="Run multiple analyses on the same set of papers", category="automation")
-async def batch_analyze_tool(
-    query: str,
-    analyses: List[str],
-    max_results: int = 10,
-    model: str = None
-):
-    """Run multiple analyses on the same set of papers"""
-    if model is None:
-        model = summarizer.current_model
-    
-    papers = summarizer.search_arxiv(query, max_results)
-    if not papers:
-        return {"error": "No papers found for the given query"}
-    
-    results = {
-        "papers_found": len(papers),
-        "query": query,
-        "analyses": {}
-    }
-    
-    for analysis in analyses:
-        if analysis == "summary":
-            results["analyses"]["summary"] = await summarizer.summarize_with_ollama(papers, model)
-        elif analysis == "comparison":
-            results["analyses"]["comparison"] = await summarizer.compare_papers_with_ollama(papers, model)
-        elif analysis == "gap_analysis":
-            results["analyses"]["gap_analysis"] = await summarizer.analyze_research_gaps(papers, model)
-        elif analysis == "trend_analysis":
-            results["analyses"]["trend_analysis"] = await summarizer.analyze_trends(papers, model)
-    
-    return results
-
 # Register all tools
 tools = [
     search_papers_tool,
     summarize_papers_tool,
     compare_papers_tool,
     analyze_gaps_tool,
-    analyze_trends_tool,
-    execute_workflow_tool,
-    batch_analyze_tool
+    analyze_trends_tool
 ]
 
 for tool_func in tools:
     tool_registry.register(tool_func)
 
-# Existing endpoints (keep all your existing endpoints)
+# API Endpoints
 @app.get("/")
 async def read_index():
     return FileResponse('static/index.html')
@@ -986,6 +861,121 @@ async def get_models():
         current_model=summarizer.current_model
     )
 
+@app.post("/api/process", response_model=UnifiedResponse)
+async def process_research_query(request: UnifiedRequest):
+    """
+    Unified endpoint that intelligently processes research queries.
+    The AI determines whether to search, summarize, compare, etc.
+    """
+    try:
+        logger.info(f"Processing research query: {request.query}")
+        
+        # Determine action (use forced action if provided, otherwise analyze intent)
+        if request.force_action:
+            intent = {
+                "action": request.force_action,
+                "processed_query": request.query,
+                "confidence": 1.0,
+                "reasoning": "Action forced by user"
+            }
+        else:
+            intent = await summarizer.analyze_user_intent(request.query, request.model)
+        
+        action = intent["action"]
+        processed_query = intent["processed_query"]
+        
+        logger.info(f"Determined action: {action} (confidence: {intent['confidence']})")
+        
+        # Search for papers (common first step for all actions except simple search)
+        papers = summarizer.search_arxiv(processed_query, request.max_results)
+        
+        if not papers:
+            return UnifiedResponse(
+                success=False,
+                action=action,
+                content="",
+                papers_used=0,
+                model=request.model,
+                query=request.query,
+                reasoning=intent["reasoning"],
+                confidence=intent["confidence"],
+                error="No papers found for the given query"
+            )
+        
+        # Execute the determined action
+        result_content = ""
+        result_data = {"papers": [paper.dict() for paper in papers]}
+        
+        if action == "search":
+            # For simple search, just return the papers
+            result_content = f"Found {len(papers)} papers on '{processed_query}':\n\n"
+            for i, paper in enumerate(papers, 1):
+                result_content += f"{i}. **{paper.title}**\n"
+                result_content += f"   Authors: {', '.join(paper.authors)}\n"
+                result_content += f"   [View Paper]({paper.link})\n\n"
+            
+        elif action == "summarize":
+            summary = await summarizer.summarize_with_ollama(papers, request.model)
+            result_content = summary
+            saved_path = summarizer.save_summary(processed_query, summary)
+            result_data["saved_path"] = saved_path
+            
+        elif action == "compare":
+            comparison = await summarizer.compare_papers_with_ollama(papers, request.model)
+            result_content = comparison["comparison_text"]
+            result_data["comparison_table"] = comparison["comparison_table"]
+            result_data["saved_path"] = summarizer.save_comparison(processed_query, comparison)
+            
+        elif action == "gap_analysis":
+            gap_analysis = await summarizer.analyze_research_gaps(papers, request.model)
+            result_content = gap_analysis
+            result_data["analysis_type"] = "gap_analysis"
+            
+        elif action == "trend_analysis":
+            trend_analysis = await summarizer.analyze_trends(papers, request.model)
+            result_content = trend_analysis
+            result_data["analysis_type"] = "trend_analysis"
+        
+        return UnifiedResponse(
+            success=True,
+            action=action,
+            content=result_content,
+            data=result_data,
+            papers_used=len(papers),
+            model=request.model,
+            query=request.query,
+            reasoning=intent["reasoning"],
+            confidence=intent["confidence"]
+        )
+        
+    except HTTPException as e:
+        print(e)
+        return UnifiedResponse(
+            success=False,
+            action="error",
+            content="",
+            papers_used=0,
+            model=request.model,
+            query=request.query,
+            reasoning="Error during processing",
+            confidence=0.0,
+            error=e.detail
+        )
+    except Exception as e:
+        logger.error(f"Unified processing error: {e}")
+        return UnifiedResponse(
+            success=False,
+            action="error",
+            content="",
+            papers_used=0,
+            model=request.model,
+            query=request.query,
+            reasoning="Unexpected error during processing",
+            confidence=0.0,
+            error=str(e)
+        )
+
+# Keep existing endpoints for backward compatibility
 @app.post("/api/search", response_model=SearchResponse)
 async def search_papers(request: SearchRequest):
     """Search arXiv for papers on a given topic"""
@@ -1131,135 +1121,6 @@ async def compare_papers(request: SearchRequest):
             error=str(e)
         )
 
-# NEW TOOL-BASED ENDPOINTS
-@app.get("/api/tools")
-async def list_tools():
-    """List all available tools"""
-    tools = tool_registry.list_tools()
-    return {
-        "success": True,
-        "tools": [
-            {
-                "name": tool_info['name'],
-                "description": tool_info['description'],
-                "category": tool_info['category']
-            }
-            for tool_info in tools
-        ]
-    }
-
-@app.post("/api/tools/{tool_name}")
-async def execute_tool(tool_name: str, request: Dict[str, Any]):
-    """Execute a specific tool"""
-    tool_info = tool_registry.get_tool(tool_name)
-    if not tool_info:
-        raise HTTPException(status_code=404, detail=f"Tool '{tool_name}' not found")
-    
-    try:
-        result = await tool_info['function'](**request)
-        return result
-    except Exception as e:
-        logger.error(f"Tool execution failed: {e}")
-        return ToolResponse(
-            success=False,
-            data=None,
-            message=f"Tool execution failed: {str(e)}",
-            tool_name=tool_name,
-            execution_time=0
-        )
-
-@app.get("/api/automation/workflows")
-async def get_automation_workflows():
-    """Get available automation workflows"""
-    return {
-        "success": True,
-        "workflows": AUTOMATION_WORKFLOWS
-    }
-
-@app.post("/api/automation/execute", response_model=AutomationResponse)
-async def execute_automation_workflow(request: AutomationRequest, background_tasks: BackgroundTasks):
-    """Execute an automation workflow"""
-    try:
-        # Generate unique workflow ID
-        workflow_id = str(uuid.uuid4())[:8]
-        
-        # Start workflow in background
-        background_tasks.add_task(
-            summarizer.execute_automation_workflow, 
-            request, 
-            workflow_id
-        )
-        
-        return AutomationResponse(
-            success=True,
-            workflow_id=workflow_id,
-            status="started",
-            progress={"current_step": 0, "total_steps": 0, "step_name": "Initializing"}
-        )
-        
-    except Exception as e:
-        logger.error(f"Automation execution error: {e}")
-        return AutomationResponse(
-            success=False,
-            workflow_id="",
-            status="failed",
-            error=str(e)
-        )
-
-@app.get("/api/automation/status/{workflow_id}")
-async def get_workflow_status(workflow_id: str):
-    """Get status of a workflow"""
-    if workflow_id not in summarizer.active_workflows:
-        raise HTTPException(status_code=404, detail="Workflow not found")
-    
-    workflow_data = summarizer.active_workflows[workflow_id]
-    return WorkflowStatus(
-        workflow_id=workflow_id,
-        status=workflow_data["status"],
-        progress=workflow_data["progress"],
-        results=workflow_data.get("results"),
-        error=workflow_data.get("error"),
-        created_at=workflow_data["created_at"],
-        updated_at=workflow_data["updated_at"]
-    )
-
-@app.get("/api/automation/results")
-async def get_saved_workflows():
-    """Get list of saved workflow results"""
-    try:
-        workflows = []
-        for filename in os.listdir("workflows"):
-            if filename.endswith(".json"):
-                file_path = os.path.join("workflows", filename)
-                stats = os.stat(file_path)
-                workflows.append({
-                    "filename": filename,
-                    "path": file_path,
-                    "created": datetime.fromtimestamp(stats.st_ctime).isoformat(),
-                    "size": stats.st_size
-                })
-        
-        # Sort by creation time (newest first)
-        workflows.sort(key=lambda x: x["created"], reverse=True)
-        return {"success": True, "workflows": workflows}
-    except Exception as e:
-        return {"success": False, "error": str(e)}
-
-@app.get("/api/automation/results/{filename}")
-async def get_workflow_result(filename: str):
-    """Get a specific workflow result file"""
-    try:
-        file_path = os.path.join("workflows", filename)
-        if os.path.exists(file_path) and filename.endswith(".json"):
-            with open(file_path, "r", encoding="utf-8") as f:
-                workflow_data = json.load(f)
-            return JSONResponse(content=workflow_data)
-        else:
-            raise HTTPException(status_code=404, detail="Workflow file not found")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error reading workflow file: {str(e)}")
-
-# Keep existing endpoints
 @app.post("/api/set-model")
 async def set_model(model: str):
     """Change the current model"""
@@ -1272,64 +1133,6 @@ async def set_model(model: str):
         return {"success": True, "message": f"Model changed to {model}"}
     except Exception as e:
         return {"success": False, "error": str(e)}
-
-@app.get("/api/saved-summaries")
-async def get_saved_summaries():
-    """Get list of saved summaries"""
-    try:
-        summaries = []
-        for filename in os.listdir("summaries"):
-            if filename.endswith("_summary.txt"):
-                file_path = os.path.join("summaries", filename)
-                stats = os.stat(file_path)
-                summaries.append({
-                    "filename": filename,
-                    "path": file_path,
-                    "created": datetime.fromtimestamp(stats.st_ctime).isoformat(),
-                    "size": stats.st_size
-                })
-        
-        # Sort by creation time (newest first)
-        summaries.sort(key=lambda x: x["created"], reverse=True)
-        return {"success": True, "summaries": summaries}
-    except Exception as e:
-        return {"success": False, "error": str(e)}
-
-@app.get("/api/saved-comparisons")
-async def get_saved_comparisons():
-    """Get list of saved comparisons"""
-    try:
-        comparisons = []
-        for filename in os.listdir("comparisons"):
-            if filename.endswith("_comparison.json"):
-                file_path = os.path.join("comparisons", filename)
-                stats = os.stat(file_path)
-                comparisons.append({
-                    "filename": filename,
-                    "path": file_path,
-                    "created": datetime.fromtimestamp(stats.st_ctime).isoformat(),
-                    "size": stats.st_size
-                })
-        
-        # Sort by creation time (newest first)
-        comparisons.sort(key=lambda x: x["created"], reverse=True)
-        return {"success": True, "comparisons": comparisons}
-    except Exception as e:
-        return {"success": False, "error": str(e)}
-
-@app.get("/api/comparison/{filename}")
-async def get_comparison_file(filename: str):
-    """Get a specific comparison file"""
-    try:
-        file_path = os.path.join("comparisons", filename)
-        if os.path.exists(file_path) and filename.endswith("_comparison.json"):
-            with open(file_path, "r", encoding="utf-8") as f:
-                comparison_data = json.load(f)
-            return JSONResponse(content=comparison_data)
-        else:
-            raise HTTPException(status_code=404, detail="Comparison file not found")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error reading comparison file: {str(e)}")
 
 if __name__ == "__main__":
     import uvicorn

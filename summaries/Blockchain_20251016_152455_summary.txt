@@ -1,0 +1,27 @@
+**Common Themes and Findings Across the Papers**
+
+The five papers present diverse topics within the blockchain domain, but several common themes and findings emerge:
+
+1. **Vulnerability of Finitely-long Blockchains**: Paper 1 explores the vulnerability of finitely-long blockchains in securing data against double-spending attacks. The authors find that finitely-long blockchains are less vulnerable to double-spending attacks than infinitely-long blockchains.
+2. **Blockchain Interoperability**: Papers 2 and 4 focus on blockchain interoperability, with Paper 2 proposing a framework for selecting the most suitable blockchain for a given use case and Paper 4 introducing Testimonium, a cost-efficient blockchain relay scheme that enables verification of data across blockchains.
+3. **Smart Energy Systems**: Paper 3 discusses the integration of blockchain in smart energy systems, highlighting the need for flexible blockchain platforms that can accommodate the requirements of smart energy applications.
+
+**Key Innovations and Methodologies**
+
+1. **Testimonium**: Paper 4 introduces Testimonium, a novel blockchain relay scheme that enables verification of data across blockchains while remaining fully decentralized.
+2. **Blockchain Configuration Process Model**: Paper 5 develops a process model for blockchain configurations that captures blockchain capability dimensions and application areas, providing a framework for selecting and configuring blockchain systems based on known requirements.
+
+**Overall Implications and Future Directions**
+
+1. **Interoperability and Adoption**: The papers highlight the need for blockchain interoperability to facilitate widespread adoption of blockchain technologies.
+2. **Energy Efficiency**: Papers 3 and 4 emphasize the importance of energy efficiency in blockchain applications, particularly in smart energy systems.
+3. **Research Gaps**: Paper 5 identifies knowledge gaps between computer science research and socio-economic research on blockchain, emphasizing the need for interdisciplinary approaches to bridge these gaps.
+
+**Relationships Between Different Papers**
+
+1. **Interconnectedness**: The papers demonstrate interconnectedness across various aspects of blockchain technology, including interoperability, energy efficiency, and vulnerability analysis.
+2. **Building upon Existing Work**: Papers 2 and 4 build upon existing work in blockchain relay schemes, while Paper 5 develops a new process model for blockchain configurations that draws from information technology governance literature and the theory of coevolution.
+
+**Synthesis**
+
+The five papers provide valuable insights into various aspects of blockchain technology, highlighting the need for interoperability, energy efficiency, and vulnerability analysis. The introduction of Testimonium and the development of a blockchain configuration process model demonstrate innovative approaches to addressing these challenges. By bridging knowledge gaps between computer science research and socio-economic research, future studies can further advance our understanding of blockchain technology and its applications.

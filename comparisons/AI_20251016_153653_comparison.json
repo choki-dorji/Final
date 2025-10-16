@@ -1,0 +1,29 @@
+{
+  "comparison_table": [
+    {
+      "paper_title": "AI Thinking: A framework for rethinking artificial intelligence in practice",
+      "research_focus": "Developing a novel conceptual framework to bridge competing understandings of AI across disciplines",
+      "methodology": "Interdisciplinary approach, including case study and situating in broader cross-disciplinary discourses",
+      "tools_techniques": "AI Thinking model, five practice-based competencies",
+      "advantages": "Bridges divides between academic disciplines and diverse contexts of AI use, reshapes the future of AI in practice",
+      "limitations": "Lack of empirical evidence for the effectiveness of AI Thinking"
+    },
+    {
+      "paper_title": "Intersymbolic AI: Interlinking Symbolic AI and Subsymbolic AI",
+      "research_focus": "Combining symbolic AI and subsymbolic AI to increase effectiveness of AI",
+      "methodology": "Interdisciplinary approach, including survey of successful contributions",
+      "tools_techniques": "Canonical kinds of symbolic AI (logic, games, planning) and canonical kinds of subsymbolic AI (unsupervised machine learning, reinforcement learning)",
+      "advantages": "Increases effectiveness of AI compared to either kind of AI alone",
+      "limitations": "Lack of empirical evidence for the practical application of Intersymbolic AI"
+    },
+    {
+      "paper_title": "Supporting AI/ML Security Workers through an Adversarial Techniques, Tools, and Common Knowledge (AI/ML ATT&CK) Framework",
+      "research_focus": "Developing a framework to support AI/ML security workers in exploring offensive and defensive tactics",
+      "methodology": "Practical approach, including development of tools and common knowledge",
+      "tools_techniques": "AI/ML Adversarial Techniques, Tools, and Common Knowledge (AI/ML ATT&CK) framework",
+      "advantages": "Enables AI/ML security workers to intuitively explore offensive and defensive tactics",
+      "limitations": "Limited scope to other areas of AI/ML security"
+    }
+  ],
+  "comparison_text": "Comparison generated successfully."
+}

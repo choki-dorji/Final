@@ -1,0 +1,45 @@
+{
+  "comparison_table": [
+    {
+      "paper_title": "AI Thinking: A framework for rethinking artificial intelligence in practice",
+      "research_focus": "Developing a novel conceptual framework to bridge competing understandings of AI across disciplines and practical contexts.",
+      "methodology": "Proposes a new model called AI Thinking, which addresses five practice-based competencies involved in applying AI in context.",
+      "tools_techniques": "AI Thinking model",
+      "advantages": "Bridges divides between academic disciplines and diverse contexts of AI use, reshapes the future of AI in practice.",
+      "limitations": "Lack of empirical studies on the application of AI Thinking in practice."
+    },
+    {
+      "paper_title": "Intersymbolic AI: Interlinking Symbolic AI and Subsymbolic AI",
+      "research_focus": "Combining symbolic AI with subsymbolic AI to increase effectiveness of AI systems.",
+      "methodology": "Interlinks the worlds of symbolic AI with its compositional symbolic significance and meaning, and of subsymbolic AI with its summative significance or effect.",
+      "tools_techniques": "Intersymbolic AI paradigm",
+      "advantages": "Increases effectiveness of AI compared to either kind of AI alone.",
+      "limitations": "Lack of empirical studies on the application of Intersymbolic AI in practice."
+    },
+    {
+      "paper_title": "Supporting AI/ML Security Workers through an Adversarial Techniques, Tools, and Common Knowledge (AI/ML ATT&CK) Framework",
+      "research_focus": "Developing a framework to support AI/ML security workers in exploring offensive and defensive tactics.",
+      "methodology": "Presents AI/ML Adversarial Techniques, Tools, and Common Knowledge (AI/ML ATT&CK) framework.",
+      "tools_techniques": "AI/ML ATT&CK framework",
+      "advantages": "Enables AI/ML security workers to intuitively explore offensive and defensive tactics.",
+      "limitations": "Limited scope of the framework."
+    },
+    {
+      "paper_title": "Navigating Fairness: Practitioners' Understanding, Challenges, and Strategies in AI/ML Development",
+      "research_focus": "Understanding practitioners' perspectives on fairness in AI/ML systems and developing strategies to ensure fairness.",
+      "methodology": "Conducted semi-structured interviews with 22 AI practitioners to investigate their understanding of fairness in AI/ML systems.",
+      "tools_techniques": "Framework showcasing the relationship between AI practitioners' understanding of 'fair AI/ML' system and challenges, consequences, and strategies.",
+      "advantages": "Provides actionable insights to enhance AI/ML fairness.",
+      "limitations": "Limited scope of the study."
+    },
+    {
+      "paper_title": "\"Weak AI\" is Likely to Never Become \"Strong AI\", So What is its Greatest Value for us?",
+      "research_focus": "Exploring the value of 'weak AI' in the absence of 'strong AI'.",
+      "methodology": "Discusses two paradigms of AI research, 'weak AI' and 'strong AI', and clarifies how to judge which paradigm a research work should be classified into.",
+      "tools_techniques": "",
+      "advantages": "Identifies the greatest value of 'weak AI' in enhancing various tasks and applications.",
+      "limitations": "Lack of empirical studies on the application of 'weak AI' in practice."
+    }
+  ],
+  "comparison_text": "Comparison generated successfully."
+}

@@ -1,0 +1,33 @@
+**Common Themes and Findings Across the Papers**
+
+The five papers presented here share common themes related to blockchain technology, including:
+
+1. **Security**: All papers touch upon security aspects of blockchain technology, such as vulnerability analysis (Paper 1), blockchain interoperability (Papers 2 and 4), and managing blockchain systems (Paper 5).
+2. **Blockchain Applications**: The papers discuss various applications of blockchain technology, including data storage and security (Paper 1), smart energy systems (Paper 3), and blockchain interoperability (Papers 2 and 4).
+3. **Methodologies and Innovations**: Each paper introduces new methodologies or innovations in the field of blockchain technology, such as a framework for blockchain interoperability (Paper 2) and a cost-efficient blockchain relay scheme (Paper 4).
+
+**Key Innovations and Methodologies**
+
+Some key innovations and methodologies presented in the papers include:
+
+1. **Blockchain Interoperability Framework**: Paper 2 proposes a framework that enables users to define functional and non-functional requirements, determines the most appropriate blockchain, and enables the switchover to that chain at runtime.
+2. **Testimonium Blockchain Relay Scheme**: Paper 4 introduces a novel blockchain relay scheme that applies a validation-on-demand pattern and on-chain execution of Simplified Payment Verifications to enable verification of data across blockchains while remaining fully decentralized.
+3. **Blockchain Configuration Process Model**: Paper 5 develops a process model for blockchain configurations that captures blockchain capability dimensions and application areas, assisting with the selection and configuration of blockchain systems based on known requirements.
+
+**Overall Implications and Future Directions**
+
+The papers collectively imply several future directions in the field of blockchain technology:
+
+1. **Improved Blockchain Interoperability**: The development of frameworks like Testimonium and blockchain interoperability solutions will enable seamless interactions between different blockchain networks.
+2. **Increased Adoption of Blockchain Technology**: By addressing security concerns, developing more efficient blockchain platforms, and providing tools for managing blockchain systems, the papers suggest that blockchain technology is becoming more viable for widespread adoption.
+3. **Integration with Other Technologies**: The papers demonstrate the potential for integrating blockchain technology with other technologies, such as smart energy systems (Paper 3), to create more robust and efficient solutions.
+
+**Relationships Between Different Papers**
+
+The papers are interconnected in several ways:
+
+1. **Shared Authors**: Philipp Frauenthaler appears as an author in both Paper 2 and Paper 4.
+2. **Related Topics**: Papers 2, 3, and 4 all touch upon blockchain interoperability, while Paper 5 explores the management of blockchain systems.
+3. **Methodological Connections**: The papers share common methodological approaches, such as the development of frameworks and process models to address specific challenges in the field of blockchain technology.
+
+Overall, the five papers demonstrate the growing maturity of the blockchain research community, with a focus on improving security, developing more efficient blockchain platforms, and exploring new applications and methodologies for this rapidly evolving technology.

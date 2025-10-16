@@ -1,0 +1,27 @@
+**Common Themes and Findings Across Papers**
+
+1. **Interdisciplinary Approaches**: All papers emphasize the need for interdisciplinary approaches to tackle complex challenges in AI research.
+2. **AI Literacy and Education**: Several papers highlight the importance of AI literacy and education, including the development of frameworks and tools to support practitioners (Paper 3) and researchers (Paper 4).
+3. **Fairness and Bias**: Papers 3 and 4 focus on fairness and bias in AI systems, emphasizing the need for practitioners' perspectives and experiences to ensure fair AI/ML systems.
+4. **The Future of AI**: Papers 1, 2, and 5 discuss the future of AI, including the limitations of "weak AI" (Paper 5) and the potential benefits of combining symbolic and subsymbolic AI approaches (Paper 2).
+5. **Methodologies and Frameworks**: Papers 3 and 4 introduce new methodologies and frameworks to support AI/ML security workers and practitioners' understanding of fairness, respectively.
+
+**Key Innovations and Methodologies**
+
+1. **AI Thinking Framework**: Paper 1 introduces the AI Thinking framework, which models key decisions and considerations involved in AI use across disciplinary perspectives.
+2. **Intersymbolic AI Paradigm**: Paper 2 proposes a new paradigm for combining symbolic and subsymbolic AI approaches to increase effectiveness.
+3. **AI/ML ATT&CK Framework**: Paper 3 presents a comprehensive framework for supporting AI/ML security workers, including adversarial techniques, tools, and common knowledge.
+
+**Overall Implications and Future Directions**
+
+1. **Reshaping the Future of AI**: Papers 1 and 2 suggest that new approaches are needed to bridge divides between academic disciplines and diverse contexts of AI use.
+2. **Enhancing AI Literacy and Education**: Papers 3 and 4 emphasize the importance of developing frameworks, tools, and methodologies to support practitioners' understanding of fairness and AI literacy.
+3. **Addressing Fairness and Bias**: Papers 3 and 4 highlight the need for empirical studies focused on understanding practitioners' perspectives and experiences on fairness in AI/ML systems.
+
+**Relationships Between Different Papers**
+
+1. **Interdisciplinary Approaches**: Paper 1's AI Thinking framework is related to Paper 2's Intersymbolic AI paradigm, which shares a similar interdisciplinary approach.
+2. **Fairness and Bias**: Papers 3 and 4 are connected through their focus on fairness and bias in AI/ML systems, with Paper 3 providing a framework for supporting practitioners' understanding of fairness.
+3. **The Future of AI**: Papers 1, 2, and 5 discuss the future of AI, with Paper 1's AI Thinking framework and Paper 2's Intersymbolic AI paradigm offering potential solutions to bridge divides between academic disciplines and diverse contexts of AI use.
+
+Overall, these papers demonstrate a growing recognition of the need for interdisciplinary approaches, education, and methodologies to support practitioners' understanding of fairness and bias in AI/ML systems. They also highlight the importance of developing frameworks and tools to address complex challenges in AI research.

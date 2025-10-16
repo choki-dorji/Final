@@ -1,0 +1,28 @@
+**Summary**
+
+The three research papers presented here explore different aspects of Artificial Intelligence (AI) and its applications in various fields. While the papers differ in their focus, they share common themes and findings that highlight the need for interdisciplinary approaches, innovative methodologies, and a deeper understanding of AI's impact on society.
+
+**Common Themes and Findings**
+
+1. **Interdisciplinary Approaches**: All three papers emphasize the importance of bridging gaps between academic disciplines and diverse contexts of AI use. Paper 1 proposes the "AI Thinking" framework to address competing conceptualizations of AI in practice, while Paper 2 introduces the concept of Intersymbolic AI, which combines symbolic and subsymbolic AI approaches.
+2. **Methodological Innovations**: Papers 2 and 3 introduce new methodologies for addressing AI-related challenges. Paper 2 proposes a novel approach to combining symbolic and subsymbolic AI, while Paper 3 presents an AI/ML ATT&CK framework to support AI/ML Security Workers.
+3. **AI's Impact on Society**: The papers highlight the need for a deeper understanding of AI's impact on society. Paper 1 emphasizes the importance of rethinking AI in practice, while Paper 2 explores the potential benefits of combining symbolic and subsymbolic AI approaches.
+
+**Key Innovations and Methodologies**
+
+1. **AI Thinking Framework**: Paper 1 introduces a novel conceptual framework called AI Thinking, which models key decisions and considerations involved in AI use across disciplinary perspectives.
+2. **Intersymbolic AI**: Paper 2 proposes a new field of study that combines symbolic AI with subsymbolic AI approaches to enable culminations of insights from both worlds.
+3. **AI/ML ATT&CK Framework**: Paper 3 presents an AI/ML Adversarial Techniques, Tools, and Common Knowledge (AI/ML ATT&CK) framework to support AI/ML Security Workers.
+
+**Overall Implications and Future Directions**
+
+1. **Interdisciplinary Collaboration**: The papers emphasize the need for interdisciplinary collaboration to address AI-related challenges.
+2. **Methodological Innovation**: The introduction of new methodologies, such as Intersymbolic AI and the AI/ML ATT&CK framework, highlights the importance of innovation in addressing AI-related challenges.
+3. **AI Literacy and Education**: The papers suggest that there is a need for AI literacy and education to ensure that professionals are equipped with the necessary skills to work effectively with AI systems.
+
+**Relationships between Different Papers**
+
+1. **Paper 1 and Paper 2**: Both papers explore the importance of interdisciplinary approaches in addressing AI-related challenges. While Paper 1 focuses on rethinking AI in practice, Paper 2 introduces a new field of study that combines symbolic and subsymbolic AI approaches.
+2. **Paper 3 and Paper 2**: The AI/ML ATT&CK framework presented in Paper 3 is related to the concept of Intersymbolic AI introduced in Paper 2. Both papers highlight the importance of combining symbolic and subsymbolic AI approaches to address AI-related challenges.
+
+In conclusion, the three research papers present a comprehensive overview of the current state of AI research, highlighting the need for interdisciplinary approaches, innovative methodologies, and a deeper understanding of AI's impact on society.

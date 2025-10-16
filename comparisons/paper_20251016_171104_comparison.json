@@ -1,0 +1,37 @@
+{
+  "comparison_table": [
+    {
+      "paper_title": "Rebuttal to a Paper on Wormholes",
+      "research_focus": "Correcting misconceptions about wormholes",
+      "methodology": "Critical analysis of existing research on wormholes",
+      "tools_techniques": "Logical reasoning, critique of existing theories",
+      "advantages": "Provides a clear and concise correction of previous errors",
+      "limitations": "May be seen as confrontational or dismissive"
+    },
+    {
+      "paper_title": "Depth and Breadth of Research Area Coverage and Its Impact on Publication Citation: An Analysis of Bibliometric Papers",
+      "research_focus": "Investigating the impact of research area coverage on citation count",
+      "methodology": "Bibliometric analysis using Python program, Web of Science classification",
+      "tools_techniques": "Data mining, statistical analysis",
+      "advantages": "Provides insights into the relationship between research area coverage and citation count",
+      "limitations": "May be limited by the scope of the bibliographic database used"
+    },
+    {
+      "paper_title": "PaperWeaver: Enriching Topical Paper Alerts by Contextualizing Recommended Papers with User-collected Papers",
+      "research_focus": "Improving paper alerts systems through contextualization and user research",
+      "methodology": "Computational method using Large Language Models (LLMs)",
+      "tools_techniques": "Natural language processing, machine learning",
+      "advantages": "Provides a more nuanced understanding of recommended papers and their relevance to users' research context",
+      "limitations": "May be limited by the quality of the LLMs used"
+    },
+    {
+      "paper_title": "This paper has been withdrawn",
+      "research_focus": "None",
+      "methodology": "None",
+      "tools_techniques": "None",
+      "advantages": "None",
+      "limitations": "Withdrawn, no further analysis possible"
+    }
+  ],
+  "comparison_text": "Comparison generated successfully."
+}
